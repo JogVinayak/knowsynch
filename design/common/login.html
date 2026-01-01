@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - KnowSynch</title>
+    <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Neumorphism base color */
+            --neu-base: #e6eaf0;
+            --neu-dark: #c5cad1;
+            --neu-light: #ffffff;
+
+            /* Primary colors */
+            --primary: #5B7C99;
+            --primary-hover: #4A6580;
+            --primary-light: #7a9ab5;
+
+            /* Semantic colors */
+            --success: #6B9080;
+            --warning: #C4A35A;
+            --danger: #C97064;
+
+            /* Text colors */
+            --text-primary: #2d3748;
+            --text-secondary: #6B7280;
+            --text-tertiary: #9CA3AF;
+
+            /* Shadows for neumorphism */
+            --shadow-light: -8px -8px 16px rgba(255, 255, 255, 0.8),
+                            8px 8px 16px rgba(163, 177, 198, 0.4);
+            --shadow-inset: inset -4px -4px 8px rgba(255, 255, 255, 0.5),
+                            inset 4px 4px 8px rgba(163, 177, 198, 0.3);
+            --shadow-pressed: inset -2px -2px 6px rgba(255, 255, 255, 0.7),
+                              inset 2px 2px 6px rgba(163, 177, 198, 0.5);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+            background: var(--neu-base);
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 450px;
+        }
+
+        /* Logo Card */
+        .logo-card {
+            background: var(--neu-base);
+            border-radius: 30px;
+            box-shadow: var(--shadow-light);
+            padding: 40px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .logo {
+            width: 100px;
+            height: 100px;
+            background: var(--neu-base);
+            border-radius: 50%;
+            box-shadow: var(--shadow-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            margin: 0 auto 24px;
+            transition: all 0.3s;
+        }
+
+        .logo:hover {
+            box-shadow: -12px -12px 24px rgba(255, 255, 255, 0.8),
+                        12px 12px 24px rgba(163, 177, 198, 0.5);
+        }
+
+        .logo-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .logo-subtitle {
+            font-size: 15px;
+            color: var(--text-secondary);
+        }
+
+        /* Login Card */
+        .login-card {
+            background: var(--neu-base);
+            border-radius: 30px;
+            box-shadow: var(--shadow-light);
+            padding: 40px;
+        }
+
+        .login-header {
+            margin-bottom: 32px;
+        }
+
+        .login-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .login-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        /* Neumorphic Input */
+        .neu-input-wrapper {
+            position: relative;
+        }
+
+        .neu-input {
+            width: 100%;
+            padding: 16px 20px;
+            padding-left: 50px;
+            background: var(--neu-base);
+            border: none;
+            border-radius: 16px;
+            box-shadow: var(--shadow-inset);
+            font-size: 15px;
+            font-family: inherit;
+            color: var(--text-primary);
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        .neu-input::placeholder {
+            color: var(--text-tertiary);
+        }
+
+        .neu-input:focus {
+            box-shadow: var(--shadow-pressed);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            color: var(--text-secondary);
+            pointer-events: none;
+        }
+
+        /* Password Toggle */
+        .password-toggle {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 36px;
+            height: 36px;
+            background: var(--neu-base);
+            border: none;
+            border-radius: 10px;
+            box-shadow: -4px -4px 8px rgba(255, 255, 255, 0.6),
+                        4px 4px 8px rgba(163, 177, 198, 0.3);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+
+        .password-toggle:hover {
+            color: var(--primary);
+        }
+
+        .password-toggle:active {
+            box-shadow: var(--shadow-pressed);
+        }
+
+        /* Checkbox (Neumorphic) */
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .neu-checkbox {
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            background: var(--neu-base);
+            border-radius: 8px;
+            box-shadow: var(--shadow-inset);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .neu-checkbox:checked {
+            background: var(--primary);
+            box-shadow: -4px -4px 8px rgba(255, 255, 255, 0.2),
+                        4px 4px 8px rgba(91, 124, 153, 0.4);
+        }
+
+        .neu-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .checkbox-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        /* Neumorphic Button */
+        .neu-button {
+            width: 100%;
+            padding: 16px 32px;
+            background: var(--neu-base);
+            border: none;
+            border-radius: 16px;
+            box-shadow: var(--shadow-light);
+            font-size: 16px;
+            font-weight: 600;
+            font-family: inherit;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .neu-button:hover {
+            box-shadow: -12px -12px 24px rgba(255, 255, 255, 0.8),
+                        12px 12px 24px rgba(163, 177, 198, 0.5);
+        }
+
+        .neu-button:active {
+            box-shadow: var(--shadow-pressed);
+        }
+
+        .neu-button.primary {
+            background: linear-gradient(145deg, var(--primary-light), var(--primary));
+            color: white;
+            box-shadow: -6px -6px 12px rgba(255, 255, 255, 0.1),
+                        6px 6px 12px rgba(74, 101, 128, 0.4);
+        }
+
+        .neu-button.primary:hover {
+            background: linear-gradient(145deg, var(--primary), var(--primary-hover));
+            box-shadow: -8px -8px 16px rgba(255, 255, 255, 0.1),
+                        8px 8px 16px rgba(74, 101, 128, 0.5);
+        }
+
+        .neu-button.primary:active {
+            box-shadow: inset -2px -2px 6px rgba(255, 255, 255, 0.1),
+                        inset 2px 2px 6px rgba(74, 101, 128, 0.3);
+        }
+
+        /* Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 32px 0;
+            gap: 16px;
+        }
+
+        .divider-line {
+            flex: 1;
+            height: 2px;
+            background: var(--neu-base);
+            box-shadow: inset -1px -1px 2px rgba(255, 255, 255, 0.8),
+                        inset 1px 1px 2px rgba(163, 177, 198, 0.3);
+            border-radius: 1px;
+        }
+
+        .divider-text {
+            font-size: 13px;
+            color: var(--text-tertiary);
+            font-weight: 500;
+        }
+
+        /* Role Selection */
+        .role-selection {
+            margin-bottom: 24px;
+        }
+
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .role-card {
+            background: var(--neu-base);
+            border-radius: 16px;
+            box-shadow: var(--shadow-light);
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            border: 2px solid transparent;
+        }
+
+        .role-card:hover {
+            box-shadow: -10px -10px 20px rgba(255, 255, 255, 0.8),
+                        10px 10px 20px rgba(163, 177, 198, 0.5);
+        }
+
+        .role-card.selected {
+            background: linear-gradient(145deg, var(--primary-light), var(--primary));
+            box-shadow: var(--shadow-pressed);
+            border-color: var(--primary);
+        }
+
+        .role-card.selected .role-icon,
+        .role-card.selected .role-name {
+            color: white;
+        }
+
+        .role-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .role-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Links */
+        .form-links {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .form-link {
+            font-size: 14px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .form-link:hover {
+            color: var(--primary-hover);
+        }
+
+        /* Footer Links */
+        .login-footer {
+            margin-top: 24px;
+            text-align: center;
+        }
+
+        .footer-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .footer-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 4px;
+        }
+
+        .footer-link:hover {
+            color: var(--primary-hover);
+        }
+
+        /* Alert Box */
+        .alert {
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--neu-base);
+            box-shadow: var(--shadow-inset);
+        }
+
+        .alert.error {
+            color: var(--danger);
+        }
+
+        .alert.success {
+            color: var(--success);
+        }
+
+        .alert-icon {
+            font-size: 18px;
+        }
+
+        /* Loading state */
+        .loading {
+            position: relative;
+        }
+
+        .loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            margin-left: -10px;
+            margin-top: -10px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .login-container {
+                max-width: 100%;
+            }
+
+            .logo-card,
+            .login-card {
+                padding: 28px;
+                border-radius: 24px;
+            }
+
+            .logo {
+                width: 80px;
+                height: 80px;
+                font-size: 40px;
+            }
+
+            .logo-title {
+                font-size: 28px;
+            }
+
+            .role-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Accessibility */
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Focus styles */
+        *:focus-visible {
+            outline: 3px solid var(--primary);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <!-- Logo Card -->
+        <div class="logo-card">
+            <div class="logo">🎓</div>
+            <h1 class="logo-title">KnowSynch</h1>
+            <p class="logo-subtitle">Transform into a Pro Learner</p>
+        </div>
+
+        <!-- Login Card -->
+        <div class="login-card">
+            <div class="login-header">
+                <h2 class="login-title">Welcome Back</h2>
+                <p class="login-description">Sign in to continue your learning journey</p>
+            </div>
+
+            <!-- Alert (hidden by default) -->
+            <div class="alert error" id="errorAlert" style="display: none;">
+                <span class="alert-icon">⚠️</span>
+                <span id="errorMessage">Invalid email or password</span>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <!-- Role Selection -->
+                <div class="role-selection">
+                    <label class="form-label">Login As</label>
+                    <div class="role-grid">
+                        <div class="role-card" onclick="selectRole(this, 'student')">
+                            <div class="role-icon">🎓</div>
+                            <div class="role-name">Student</div>
+                        </div>
+                        <div class="role-card" onclick="selectRole(this, 'teacher')">
+                            <div class="role-icon">👨‍🏫</div>
+                            <div class="role-name">Teacher</div>
+                        </div>
+                        <div class="role-card" onclick="selectRole(this, 'parent')">
+                            <div class="role-icon">👪</div>
+                            <div class="role-name">Parent</div>
+                        </div>
+                        <div class="role-card" onclick="selectRole(this, 'admin')">
+                            <div class="role-icon">⚙️</div>
+                            <div class="role-name">Admin</div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="selectedRole" name="role" required>
+                </div>
+
+                <!-- Email Input -->
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address</label>
+                    <div class="neu-input-wrapper">
+                        <span class="input-icon">📧</span>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            class="neu-input"
+                            placeholder="your.email@example.com"
+                            required
+                            autocomplete="email"
+                        >
+                    </div>
+                </div>
+
+                <!-- Password Input -->
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <div class="neu-input-wrapper">
+                        <span class="input-icon">🔒</span>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="neu-input"
+                            placeholder="Enter your password"
+                            required
+                            autocomplete="current-password"
+                        >
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            onclick="togglePassword()"
+                            aria-label="Toggle password visibility"
+                        >
+                            <span id="passwordToggleIcon">👁️</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Remember Me & Forgot Password -->
+                <div class="form-links">
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="rememberMe" class="neu-checkbox">
+                        <label for="rememberMe" class="checkbox-label">Remember me</label>
+                    </div>
+                    <a href="#" class="form-link" onclick="showForgotPassword(event)">Forgot password?</a>
+                </div>
+
+                <!-- Login Button -->
+                <button type="submit" class="neu-button primary" id="loginBtn">
+                    Sign In
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="divider">
+                <div class="divider-line"></div>
+                <span class="divider-text">OR</span>
+                <div class="divider-line"></div>
+            </div>
+
+            <!-- Alternative Login -->
+            <button type="button" class="neu-button" onclick="window.location.href='registration.html'">
+                Create New Account
+            </button>
+
+            <!-- Footer -->
+            <div class="login-footer">
+                <p class="footer-text">
+                    Office Staff?
+                    <a href="#" class="footer-link" onclick="selectRoleAndFocus('admin', event)">Login here</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedRoleValue = null;
+
+        // Role selection
+        function selectRole(element, role) {
+            // Remove selected class from all role cards
+            document.querySelectorAll('.role-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            // Add selected class to clicked card
+            element.classList.add('selected');
+
+            // Set hidden input value
+            document.getElementById('selectedRole').value = role;
+            selectedRoleValue = role;
+
+            // Hide error alert when role is selected
+            document.getElementById('errorAlert').style.display = 'none';
+        }
+
+        // Quick select role and focus on email
+        function selectRoleAndFocus(role, event) {
+            event.preventDefault();
+
+            // Find and click the corresponding role card
+            const roleCards = document.querySelectorAll('.role-card');
+            roleCards.forEach(card => {
+                const roleIcon = card.querySelector('.role-name').textContent.toLowerCase();
+                if (roleIcon === role) {
+                    card.click();
+                }
+            });
+
+            // Focus on email input
+            setTimeout(() => {
+                document.getElementById('email').focus();
+            }, 100);
+        }
+
+        // Toggle password visibility
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('passwordToggleIcon');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.textContent = '👁️‍🗨️';
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.textContent = '👁️';
+            }
+        }
+
+        // Handle login form submission
+        function handleLogin(event) {
+            event.preventDefault();
+
+            // Validate role selection
+            if (!selectedRoleValue) {
+                showError('Please select your role before signing in');
+                return;
+            }
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+
+            // Show loading state
+            const loginBtn = document.getElementById('loginBtn');
+            loginBtn.classList.add('loading');
+            loginBtn.disabled = true;
+            loginBtn.textContent = '';
+
+            // Simulate API call (replace with actual API call)
+            setTimeout(() => {
+                // Demo credentials for different roles
+                const demoCredentials = {
+                    student: { email: 'student@demo.com', password: 'student123' },
+                    teacher: { email: 'teacher@demo.com', password: 'teacher123' },
+                    parent: { email: 'parent@demo.com', password: 'parent123' },
+                    admin: { email: 'admin@demo.com', password: 'admin123' }
+                };
+
+                const validCredentials = demoCredentials[selectedRoleValue];
+
+                if (email === validCredentials.email && password === validCredentials.password) {
+                    // Success - redirect to dashboard
+                    showSuccess('Login successful! Redirecting...');
+
+                    setTimeout(() => {
+                        // Redirect based on role
+                        const dashboards = {
+                            student: '../student/dashboard.html',
+                            teacher: '../teacher/dashboard.html',
+                            parent: '../parent/dashboard.html',
+                            admin: '../admin/dashboard.html'
+                        };
+                        window.location.href = dashboards[selectedRoleValue];
+                    }, 1000);
+                } else {
+                    // Error
+                    showError('Invalid email or password. Please try again.');
+                    loginBtn.classList.remove('loading');
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'Sign In';
+                }
+            }, 1500);
+
+            // Log for demo purposes
+            console.log('Login attempt:', {
+                role: selectedRoleValue,
+                email: email,
+                rememberMe: rememberMe
+            });
+
+            console.log(`\nDemo credentials:\nRole: ${selectedRoleValue}\nEmail: ${demoCredentials[selectedRoleValue].email}\nPassword: ${demoCredentials[selectedRoleValue].password}`);
+        }
+
+        // Show error message
+        function showError(message) {
+            const errorAlert = document.getElementById('errorAlert');
+            const errorMessage = document.getElementById('errorMessage');
+
+            errorAlert.className = 'alert error';
+            errorMessage.textContent = message;
+            errorAlert.style.display = 'flex';
+
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                errorAlert.style.display = 'none';
+            }, 5000);
+        }
+
+        // Show success message
+        function showSuccess(message) {
+            const errorAlert = document.getElementById('errorAlert');
+            const errorMessage = document.getElementById('errorMessage');
+
+            errorAlert.className = 'alert success';
+            errorMessage.textContent = message;
+            errorAlert.style.display = 'flex';
+        }
+
+        // Show forgot password dialog
+        function showForgotPassword(event) {
+            event.preventDefault();
+            alert('Password reset functionality will be implemented. Please contact your administrator.');
+        }
+
+        // Auto-fill demo credentials (for development)
+        window.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'd') {
+                e.preventDefault();
+                if (selectedRoleValue) {
+                    const demoCredentials = {
+                        student: { email: 'student@demo.com', password: 'student123' },
+                        teacher: { email: 'teacher@demo.com', password: 'teacher123' },
+                        parent: { email: 'parent@demo.com', password: 'parent123' },
+                        admin: { email: 'admin@demo.com', password: 'admin123' }
+                    };
+
+                    const creds = demoCredentials[selectedRoleValue];
+                    document.getElementById('email').value = creds.email;
+                    document.getElementById('password').value = creds.password;
+
+                    console.log('Demo credentials loaded! Press Enter to login.');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

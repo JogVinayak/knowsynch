@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Pull Request #127 - KnowSynch</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #5B7C99;
+            --primary-hover: #4A6580;
+            --primary-light: #E8EDF2;
+            --success: #6B9080;
+            --warning: #C4A35A;
+            --danger: #C97064;
+            --purple: #8B7BA8;
+            --bg-gray: #F5F7FA;
+            --text-dark: #2C3E50;
+            --text-muted: #6C757D;
+            --border: #E1E8ED;
+            --white: #FFFFFF;
+            --diff-add-bg: #E6F4EA;
+            --diff-add-text: #1A7F37;
+            --diff-remove-bg: #FFEEF0;
+            --diff-remove-text: #CF222E;
+            --diff-line-num: #8B949E;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, monospace;
+            background: var(--bg-gray);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            padding: 24px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo {
+            padding: 0 24px 24px;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .back-link {
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .back-link:hover {
+            background: var(--primary-light);
+        }
+
+        nav {
+            padding: 20px 0;
+        }
+
+        .nav-section-title {
+            padding: 8px 24px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .nav-item {
+            padding: 10px 24px;
+            margin: 2px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+
+        .nav-item:hover {
+            background: var(--primary-light);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            padding: 32px;
+            max-width: 1400px;
+        }
+
+        /* PR Header */
+        .pr-header {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+        }
+
+        .pr-title-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .pr-number {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .pr-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-dark);
+            flex: 1;
+        }
+
+        .pr-status {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-open {
+            background: #DDF4FF;
+            color: #0969DA;
+        }
+
+        .status-merged {
+            background: var(--diff-add-bg);
+            color: var(--diff-add-text);
+        }
+
+        .status-changes-requested {
+            background: #FFF8E8;
+            color: var(--warning);
+        }
+
+        .pr-meta {
+            font-size: 14px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .pr-meta strong {
+            color: var(--text-dark);
+        }
+
+        .pr-description {
+            font-size: 14px;
+            color: var(--text-dark);
+            line-height: 1.7;
+            padding: 16px;
+            background: var(--bg-gray);
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .pr-stats {
+            display: flex;
+            gap: 24px;
+            font-size: 13px;
+        }
+
+        .pr-stat {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-add { color: var(--diff-add-text); }
+        .stat-remove { color: var(--diff-remove-text); }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 2px;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 24px;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            color: var(--text-dark);
+        }
+
+        .tab.active {
+            color: var(--text-dark);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 12px;
+            font-size: 12px;
+            margin-left: 6px;
+        }
+
+        /* Files Changed */
+        .files-changed {
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .file-header {
+            padding: 16px 20px;
+            background: var(--bg-gray);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .file-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+            font-family: 'Monaco', 'Menlo', monospace;
+        }
+
+        .file-stats {
+            font-size: 12px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .file-action {
+            padding: 4px 10px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .action-modified { background: #FFF8E8; color: var(--warning); }
+        .action-added { background: var(--diff-add-bg); color: var(--diff-add-text); }
+        .action-deleted { background: var(--diff-remove-bg); color: var(--diff-remove-text); }
+
+        /* Diff View */
+        .diff-container {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .diff-row {
+            display: grid;
+            grid-template-columns: 50px 50px 1fr 1fr;
+            font-size: 13px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .diff-line-num {
+            padding: 4px 12px;
+            text-align: right;
+            color: var(--diff-line-num);
+            background: var(--bg-gray);
+            user-select: none;
+            border-right: 1px solid var(--border);
+        }
+
+        .diff-content {
+            padding: 4px 12px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .diff-remove {
+            background: var(--diff-remove-bg);
+            color: var(--diff-remove-text);
+        }
+
+        .diff-remove .diff-content::before {
+            content: '- ';
+            color: var(--diff-remove-text);
+            font-weight: bold;
+        }
+
+        .diff-add {
+            background: var(--diff-add-bg);
+            color: var(--diff-add-text);
+        }
+
+        .diff-add .diff-content::before {
+            content: '+ ';
+            color: var(--diff-add-text);
+            font-weight: bold;
+        }
+
+        .diff-unchanged {
+            background: var(--white);
+        }
+
+        .diff-section-header {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 8px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Comments */
+        .comment-thread {
+            background: var(--bg-gray);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 16px 20px;
+        }
+
+        .comment {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .comment-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .comment-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .comment-author {
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-dark);
+        }
+
+        .comment-time {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .comment-body {
+            font-size: 14px;
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .comment-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+            font-size: 12px;
+        }
+
+        .comment-action-btn {
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .comment-action-btn:hover {
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        /* Review Actions */
+        .review-actions {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 24px;
+            position: sticky;
+            top: 20px;
+        }
+
+        .review-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .review-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 100px;
+            margin-bottom: 16px;
+        }
+
+        .review-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .review-btn {
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-approve {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-approve:hover {
+            background: #5A7F70;
+        }
+
+        .btn-request-changes {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-request-changes:hover {
+            background: #B39250;
+        }
+
+        .btn-comment {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-comment:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-reject {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-reject:hover {
+            background: #B86359;
+        }
+
+        /* Commits */
+        .commits-list {
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .commit-item {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .commit-item:last-child {
+            border-bottom: none;
+        }
+
+        .commit-info {
+            flex: 1;
+        }
+
+        .commit-message {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .commit-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .commit-hash {
+            font-family: 'Monaco', 'Menlo', monospace;
+            background: var(--bg-gray);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Layout Grid */
+        .pr-layout {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 24px;
+        }
+
+        @media (max-width: 1200px) {
+            .pr-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .review-actions {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">KnowSynch</div>
+
+            <div class="back-link" onclick="window.location.href='dashboard.html'">
+                ← Back to Dashboard
+            </div>
+
+            <nav>
+                <div class="nav-section-title">This PR</div>
+                <div class="nav-item active">📋 Conversation</div>
+                <div class="nav-item">📂 Files Changed (3)</div>
+                <div class="nav-item">✅ Commits (2)</div>
+
+                <div class="nav-section-title">Quick Links</div>
+                <div class="nav-item">🔍 All Pull Requests</div>
+                <div class="nav-item">📚 Subject: Mathematics</div>
+                <div class="nav-item">👨‍🏫 Author: Mr. Anil Kumar</div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- PR Header -->
+            <div class="pr-header">
+                <div class="pr-title-row">
+                    <div class="pr-number">#127</div>
+                    <h1 class="pr-title">Add Real-World Examples to Quadratic Equations</h1>
+                    <div class="pr-status status-open">
+                        <span>●</span> Open
+                    </div>
+                </div>
+
+                <div class="pr-meta">
+                    <span><strong>Mr. Anil Kumar</strong> wants to merge 2 commits into <strong>main</strong></span>
+                    <span>•</span>
+                    <span>Opened 2 hours ago</span>
+                    <span>•</span>
+                    <span>Last updated 15 minutes ago</span>
+                </div>
+
+                <div class="pr-description">
+                    <strong>Description:</strong><br><br>
+                    Students have been asking for more practical applications of quadratic equations. This PR adds:<br>
+                    - 5 real-world examples (projectile motion, profit optimization, area problems)<br>
+                    - Step-by-step solutions with diagrams<br>
+                    - Practice problems for each example<br><br>
+
+                    <strong>Reason for change:</strong> Increased student engagement and practical understanding<br>
+                    <strong>Affected students:</strong> All Grade 10 Mathematics students (142 students)
+                </div>
+
+                <div class="pr-stats">
+                    <div class="pr-stat">
+                        <strong>3 files changed</strong>
+                    </div>
+                    <div class="pr-stat stat-add">
+                        <strong>+87 additions</strong>
+                    </div>
+                    <div class="pr-stat stat-remove">
+                        <strong>-12 deletions</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pr-layout">
+                <!-- Main Content Area -->
+                <div>
+                    <!-- Tabs -->
+                    <div class="tabs">
+                        <div class="tab active">
+                            Conversation
+                            <span class="tab-badge">3</span>
+                        </div>
+                        <div class="tab" onclick="showTab('commits')">
+                            Commits
+                            <span class="tab-badge">2</span>
+                        </div>
+                        <div class="tab" onclick="showTab('files')">
+                            Files changed
+                            <span class="tab-badge">3</span>
+                        </div>
+                    </div>
+
+                    <!-- File Changes -->
+                    <div class="files-changed">
+                        <div class="file-header">
+                            <div class="file-name">mathematics/algebra/quadratic-equations.md</div>
+                            <div class="file-stats">
+                                <span class="file-action action-modified">Modified</span>
+                                <span class="stat-add">+62</span>
+                                <span class="stat-remove">-8</span>
+                            </div>
+                        </div>
+
+                        <div class="diff-section-header">
+                            @@ Section 3: Applications @@
+                        </div>
+
+                        <div class="diff-container">
+                            <div class="diff-row diff-unchanged">
+                                <div class="diff-line-num">42</div>
+                                <div class="diff-line-num">42</div>
+                                <div class="diff-content">## Applications of Quadratic Equations</div>
+                            </div>
+
+                            <div class="diff-row diff-unchanged">
+                                <div class="diff-line-num">43</div>
+                                <div class="diff-line-num">43</div>
+                                <div class="diff-content"></div>
+                            </div>
+
+                            <div class="diff-row diff-remove">
+                                <div class="diff-line-num">44</div>
+                                <div class="diff-line-num"></div>
+                                <div class="diff-content">Quadratic equations are used in many fields of mathematics and science.</div>
+                            </div>
+
+                            <div class="diff-row diff-add">
+                                <div class="diff-line-num"></div>
+                                <div class="diff-line-num">44</div>
+                                <div class="diff-content">Quadratic equations appear everywhere in real life! Here are practical examples:</div>
+                            </div>
+
+                            <div class="diff-row diff-add">
+                                <div class="diff-line-num"></div>
+                                <div class="diff-line-num">45</div>
+                                <div class="diff-content"></div>
+                            </div>
+
+                            <div class="diff-row diff-add">
+                                <div class="diff-line-num"></div>
+                                <div class="diff-line-num">46</div>
+                                <div class="diff-content">### Example 1: Projectile Motion 🏀</div>
+                            </div>
+
+                            <div class="diff-row diff-add">
+                                <div class="diff-line-num"></div>
+                                <div class="diff-line-num">47</div>
+                                <div class="diff-content"></div>
+                            </div>
+
+                            <div class="diff-row diff-add">
+                                <div class="diff-line-num"></div>
+                                <div class="diff-line-num">48</div>
+                                <div class="diff-content">When you throw a basketball, its height follows a quadratic equation:</div>
+                            </div>
+
+                            <div class="diff-row diff-add">
+                                <div class="diff-line-num"></div>
+                                <div class="diff-line-num">49</div>
+                                <div class="diff-content">h(t) = -5t² + 20t + 2</div>
+                            </div>
+
+                            <div class="diff-row diff-add">
+                                <div class="diff-line-num"></div>
+                                <div class="diff-line-num">50</div>
+                                <div class="diff-content"></div>
+                            </div>
+
+                            <div class="diff-row diff-add">
+                                <div class="diff-line-num"></div>
+                                <div class="diff-line-num">51</div>
+                                <div class="diff-content">Where:</div>
+                            </div>
+
+                            <div class="diff-row diff-add">
+                                <div class="diff-line-num"></div>
+                                <div class="diff-line-num">52</div>
+                                <div class="diff-content">- h = height in meters</div>
+                            </div>
+
+                            <div class="diff-row diff-add">
+                                <div class="diff-line-num"></div>
+                                <div class="diff-line-num">53</div>
+                                <div class="diff-content">- t = time in seconds</div>
+                            </div>
+                        </div>
+
+                        <!-- Inline Comment Thread -->
+                        <div class="comment-thread">
+                            <div class="comment">
+                                <div class="comment-header">
+                                    <div class="comment-avatar">DS</div>
+                                    <div>
+                                        <div class="comment-author">Dr. Rajesh Sharma (Content Admin)</div>
+                                        <div class="comment-time">10 minutes ago</div>
+                                    </div>
+                                </div>
+                                <div class="comment-body">
+                                    Great addition! Could you add the metric units explanation? Some students might get confused about the -5 coefficient representing gravity.
+                                </div>
+                                <div class="comment-actions">
+                                    <div class="comment-action-btn">👍 Like</div>
+                                    <div class="comment-action-btn">💬 Reply</div>
+                                </div>
+                            </div>
+
+                            <div class="comment">
+                                <div class="comment-header">
+                                    <div class="comment-avatar" style="background: var(--success);">AK</div>
+                                    <div>
+                                        <div class="comment-author">Mr. Anil Kumar (Author)</div>
+                                        <div class="comment-time">5 minutes ago</div>
+                                    </div>
+                                </div>
+                                <div class="comment-body">
+                                    Good point! I'll add a note explaining that -5 comes from ½ × gravity (10 m/s²). Will push a new commit with this change.
+                                </div>
+                                <div class="comment-actions">
+                                    <div class="comment-action-btn">👍 Like</div>
+                                    <div class="comment-action-btn">✅ Resolved</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- More File Changes -->
+                    <div class="files-changed">
+                        <div class="file-header">
+                            <div class="file-name">mathematics/algebra/quadratic-practice-problems.md</div>
+                            <div class="file-stats">
+                                <span class="file-action action-added">Added</span>
+                                <span class="stat-add">+25</span>
+                            </div>
+                        </div>
+
+                        <div class="diff-section-header">
+                            New file
+                        </div>
+
+                        <div class="diff-container">
+                            <div class="diff-row diff-add">
+                                <div class="diff-line-num"></div>
+                                <div class="diff-line-num">1</div>
+                                <div class="diff-content"># Practice Problems: Real-World Quadratic Equations</div>
+                            </div>
+
+                            <div class="diff-row diff-add">
+                                <div class="diff-line-num"></div>
+                                <div class="diff-line-num">2</div>
+                                <div class="diff-content"></div>
+                            </div>
+
+                            <div class="diff-row diff-add">
+                                <div class="diff-line-num"></div>
+                                <div class="diff-line-num">3</div>
+                                <div class="diff-content">## Problem 1: Basketball Shot</div>
+                            </div>
+
+                            <div class="diff-row diff-add">
+                                <div class="diff-line-num"></div>
+                                <div class="diff-line-num">4</div>
+                                <div class="diff-content">A player throws a basketball. The height equation is h(t) = -5t² + 20t + 2</div>
+                            </div>
+
+                            <div class="diff-row diff-add">
+                                <div class="diff-line-num"></div>
+                                <div class="diff-line-num">5</div>
+                                <div class="diff-content">a) What is the maximum height reached?</div>
+                            </div>
+
+                            <div class="diff-row diff-add">
+                                <div class="diff-line-num"></div>
+                                <div class="diff-line-num">6</div>
+                                <div class="diff-content">b) When does the ball hit the ground?</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Commits Tab Content (hidden by default) -->
+                    <div class="commits-list" id="commits-tab" style="display: none;">
+                        <div class="commit-item">
+                            <div class="commit-info">
+                                <div class="commit-message">Add real-world examples section to quadratic equations</div>
+                                <div class="commit-meta">Mr. Anil Kumar committed 2 hours ago</div>
+                            </div>
+                            <div class="commit-hash">a7f3b2c</div>
+                        </div>
+
+                        <div class="commit-item">
+                            <div class="commit-info">
+                                <div class="commit-message">Add practice problems for real-world applications</div>
+                                <div class="commit-meta">Mr. Anil Kumar committed 1 hour ago</div>
+                            </div>
+                            <div class="commit-hash">d4e9f1a</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review Actions Sidebar -->
+                <div class="review-actions">
+                    <h3 class="review-title">Review this pull request</h3>
+
+                    <textarea class="review-textarea" placeholder="Leave a review comment..."></textarea>
+
+                    <div class="review-buttons">
+                        <button class="review-btn btn-approve">
+                            ✓ Approve & Merge
+                        </button>
+
+                        <button class="review-btn btn-request-changes">
+                            ⚠ Request Changes
+                        </button>
+
+                        <button class="review-btn btn-comment">
+                            💬 Comment
+                        </button>
+
+                        <button class="review-btn btn-reject">
+                            ✕ Reject & Close
+                        </button>
+                    </div>
+
+                    <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border);">
+                        <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+                            <strong>Reviewers</strong>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px; font-size: 13px;">
+                            <div class="comment-avatar" style="width: 24px; height: 24px; font-size: 10px;">DS</div>
+                            <span>Dr. Rajesh Sharma</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 16px;">
+                        <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+                            <strong>Labels</strong>
+                        </div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                            <span style="padding: 4px 10px; background: var(--primary-light); color: var(--primary); border-radius: 12px; font-size: 11px;">enhancement</span>
+                            <span style="padding: 4px 10px; background: var(--diff-add-bg); color: var(--diff-add-text); border-radius: 12px; font-size: 11px;">mathematics</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function showTab(tab) {
+            // This would switch between conversation, commits, and files tabs
+            console.log('Switching to tab:', tab);
+        }
+    </script>
+</body>
+</html>

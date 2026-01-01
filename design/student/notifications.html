@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - KnowSynch</title>
+    <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Subtle Grayish-Blue Palette */
+            --primary: #5B7C99;
+            --primary-hover: #4A6580;
+            --primary-light: #E8EDF2;
+            --success: #6B9080;
+            --warning: #C4A35A;
+            --danger: #C97064;
+
+            /* Neutrals */
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F7F8FA;
+            --bg-tertiary: #FAFBFC;
+            --text-primary: #1F2937;
+            --text-secondary: #6B7280;
+            --text-tertiary: #9CA3AF;
+            --border: #E5E7EB;
+
+            /* Shadows */
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.03);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.06);
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .page-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 16px;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s;
+        }
+
+        .back-button:hover {
+            background: var(--primary-light);
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            font-size: 15px;
+            color: var(--text-secondary);
+        }
+
+        .notification-filters {
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+        }
+
+        .filter-tab {
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-secondary);
+        }
+
+        .filter-tab.active {
+            color: var(--text-primary);
+            background: var(--primary-light);
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            background: none;
+        }
+
+        .btn-primary {
+            color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+        }
+
+        .notifications-container {
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .notification-group {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .notification-group:last-child {
+            border-bottom: none;
+        }
+
+        .group-header {
+            padding: 12px 20px;
+            background: var(--bg-tertiary);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .notification-item {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-item:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .notification-item.unread {
+            background: var(--primary-light);
+        }
+
+        .notification-item.unread::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 6px;
+            height: 6px;
+            background: var(--primary);
+            border-radius: 50%;
+        }
+
+        .notification-content {
+            display: flex;
+            gap: 16px;
+            padding-left: 12px;
+        }
+
+        .notification-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 20px;
+        }
+
+        .notification-icon.info {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .notification-icon.success {
+            background: rgba(107, 144, 128, 0.1);
+            color: var(--success);
+        }
+
+        .notification-icon.warning {
+            background: rgba(196, 163, 90, 0.1);
+            color: var(--warning);
+        }
+
+        .notification-icon.danger {
+            background: rgba(201, 112, 100, 0.1);
+            color: var(--danger);
+        }
+
+        .notification-body {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .notification-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .notification-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 12px;
+            color: var(--text-tertiary);
+        }
+
+        .notification-action {
+            margin-left: auto;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .empty-state {
+            padding: 80px 20px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .empty-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .empty-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <!-- Header -->
+        <div class="page-header">
+            <div class="back-button" onclick="history.back()">
+                ← Back to Dashboard
+            </div>
+            <h1 class="page-title">Notifications</h1>
+            <p class="page-subtitle">Stay updated with your learning activities</p>
+        </div>
+
+        <!-- Filters -->
+        <div class="notification-filters">
+            <div class="filter-tabs">
+                <div class="filter-tab active" data-filter="all">All</div>
+                <div class="filter-tab" data-filter="unread">Unread (3)</div>
+                <div class="filter-tab" data-filter="notes">Notes</div>
+                <div class="filter-tab" data-filter="tasks">Tasks</div>
+                <div class="filter-tab" data-filter="achievements">Achievements</div>
+            </div>
+            <div class="filter-actions">
+                <button class="btn btn-primary" id="markAllRead">Mark all as read</button>
+            </div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="notifications-container">
+            <!-- Today -->
+            <div class="notification-group">
+                <div class="group-header">Today</div>
+
+                <div class="notification-item unread" data-type="notes">
+                    <div class="notification-content">
+                        <div class="notification-icon info">📄</div>
+                        <div class="notification-body">
+                            <div class="notification-title">New Biology note unlocked</div>
+                            <div class="notification-description">
+                                Mrs. Sharma has unlocked "Cell Division" for you. This note covers mitosis, meiosis, and cellular reproduction.
+                            </div>
+                            <div class="notification-meta">
+                                <span>2 hours ago</span>
+                                <span>•</span>
+                                <span>Biology</span>
+                            </div>
+                        </div>
+                        <div class="notification-action">
+                            <button class="action-btn">View Note</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="notification-item unread" data-type="tasks">
+                    <div class="notification-content">
+                        <div class="notification-icon warning">⏰</div>
+                        <div class="notification-body">
+                            <div class="notification-title">Task due in 30 minutes</div>
+                            <div class="notification-description">
+                                Don't forget to complete "Quadratic Equations - Flashcard Review" before 7:00 PM.
+                            </div>
+                            <div class="notification-meta">
+                                <span>30 minutes ago</span>
+                                <span>•</span>
+                                <span>Mathematics</span>
+                            </div>
+                        </div>
+                        <div class="notification-action">
+                            <button class="action-btn">Start Task</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="notification-item unread" data-type="tasks">
+                    <div class="notification-content">
+                        <div class="notification-icon success">✓</div>
+                        <div class="notification-body">
+                            <div class="notification-title">Math quiz graded - 82%</div>
+                            <div class="notification-description">
+                                Great work on the Quadratic Equations quiz! You're showing steady improvement.
+                            </div>
+                            <div class="notification-meta">
+                                <span>3 hours ago</span>
+                                <span>•</span>
+                                <span>Mathematics</span>
+                            </div>
+                        </div>
+                        <div class="notification-action">
+                            <button class="action-btn">View Results</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="notification-item" data-type="tasks">
+                    <div class="notification-content">
+                        <div class="notification-icon info">🔄</div>
+                        <div class="notification-body">
+                            <div class="notification-title">Revision due tomorrow</div>
+                            <div class="notification-description">
+                                Physics: Newton's Laws spaced repetition review is scheduled for tomorrow at 4:00 PM.
+                            </div>
+                            <div class="notification-meta">
+                                <span>5 hours ago</span>
+                                <span>•</span>
+                                <span>Physics</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Yesterday -->
+            <div class="notification-group">
+                <div class="group-header">Yesterday</div>
+
+                <div class="notification-item" data-type="achievements">
+                    <div class="notification-content">
+                        <div class="notification-icon success">🔥</div>
+                        <div class="notification-body">
+                            <div class="notification-title">12-day streak achieved!</div>
+                            <div class="notification-description">
+                                Amazing consistency! Keep it up to unlock the 30-day achievement badge.
+                            </div>
+                            <div class="notification-meta">
+                                <span>1 day ago</span>
+                                <span>•</span>
+                                <span>Achievement</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="notification-item" data-type="notes">
+                    <div class="notification-content">
+                        <div class="notification-icon info">📄</div>
+                        <div class="notification-body">
+                            <div class="notification-title">Chemistry note updated</div>
+                            <div class="notification-description">
+                                Mrs. Reddy updated "Periodic Table" with additional examples and practice problems.
+                            </div>
+                            <div class="notification-meta">
+                                <span>1 day ago</span>
+                                <span>•</span>
+                                <span>Chemistry</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- This Week -->
+            <div class="notification-group">
+                <div class="group-header">This Week</div>
+
+                <div class="notification-item" data-type="tasks">
+                    <div class="notification-content">
+                        <div class="notification-icon warning">⚠️</div>
+                        <div class="notification-body">
+                            <div class="notification-title">Missed Chemistry flashcards</div>
+                            <div class="notification-description">
+                                You missed the Chemistry flashcard review scheduled for Tuesday 7:00 PM. Your parent has been notified.
+                            </div>
+                            <div class="notification-meta">
+                                <span>2 days ago</span>
+                                <span>•</span>
+                                <span>Chemistry</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="notification-item" data-type="achievements">
+                    <div class="notification-content">
+                        <div class="notification-icon success">⭐</div>
+                        <div class="notification-body">
+                            <div class="notification-title">Perfect score on Physics quiz!</div>
+                            <div class="notification-description">
+                                Excellent! You scored 100% on the Newton's Laws quiz. Keep up the great work!
+                            </div>
+                            <div class="notification-meta">
+                                <span>3 days ago</span>
+                                <span>•</span>
+                                <span>Physics</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Filter tabs
+        document.querySelectorAll('.filter-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Update active tab
+                document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+
+                // Filter notifications
+                const filter = this.getAttribute('data-filter');
+                const notifications = document.querySelectorAll('.notification-item');
+
+                notifications.forEach(notif => {
+                    if (filter === 'all') {
+                        notif.style.display = 'block';
+                    } else if (filter === 'unread') {
+                        notif.style.display = notif.classList.contains('unread') ? 'block' : 'none';
+                    } else {
+                        notif.style.display = notif.getAttribute('data-type') === filter ? 'block' : 'none';
+                    }
+                });
+
+                // Hide empty groups
+                document.querySelectorAll('.notification-group').forEach(group => {
+                    const visibleItems = Array.from(group.querySelectorAll('.notification-item'))
+                        .filter(item => item.style.display !== 'none');
+                    group.style.display = visibleItems.length > 0 ? 'block' : 'none';
+                });
+            });
+        });
+
+        // Mark all as read
+        document.getElementById('markAllRead').addEventListener('click', function() {
+            document.querySelectorAll('.notification-item.unread').forEach(item => {
+                item.classList.remove('unread');
+            });
+            updateUnreadCount();
+        });
+
+        // Mark individual notification as read
+        document.querySelectorAll('.notification-item').forEach(item => {
+            item.addEventListener('click', function() {
+                if (this.classList.contains('unread')) {
+                    this.classList.remove('unread');
+                    updateUnreadCount();
+                }
+            });
+        });
+
+        // Update unread count
+        function updateUnreadCount() {
+            const unreadCount = document.querySelectorAll('.notification-item.unread').length;
+            const unreadTab = document.querySelector('[data-filter="unread"]');
+            if (unreadCount > 0) {
+                unreadTab.textContent = `Unread (${unreadCount})`;
+            } else {
+                unreadTab.textContent = 'Unread';
+            }
+        }
+
+        // Action buttons
+        document.querySelectorAll('.action-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                alert('Navigate to specific action');
+            });
+        });
+    </script>
+</body>
+</html>

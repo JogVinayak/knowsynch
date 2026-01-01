@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Roadmap - KnowSynch</title>
+    <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #5B7C99;
+            --primary-hover: #4A6580;
+            --primary-light: #E8EDF2;
+            --success: #6B9080;
+            --success-light: #E8F3EF;
+            --warning: #C4A35A;
+            --warning-light: #F9F3E8;
+            --danger: #C97064;
+            --info: #7C99B7;
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F7F8FA;
+            --bg-tertiary: #FAFBFC;
+            --text-primary: #1F2937;
+            --text-secondary: #6B7280;
+            --text-tertiary: #9CA3AF;
+            --border: #E5E7EB;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.03);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.06);
+            --shadow-xl: 0 16px 40px rgba(0, 0, 0, 0.08);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-primary);
+            border-right: 1px solid var(--border);
+            padding: 24px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            margin-bottom: 24px;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s;
+            margin-bottom: 16px;
+        }
+
+        .back-btn:hover {
+            background: var(--primary-light);
+        }
+
+        .sidebar-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .sidebar-subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .subjects-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .subject-item {
+            padding: 12px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .subject-item:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .subject-item.active {
+            background: var(--primary-light);
+            border-color: var(--primary);
+        }
+
+        .subject-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            background: var(--bg-secondary);
+        }
+
+        .subject-item.active .subject-icon {
+            background: var(--primary);
+            color: white;
+        }
+
+        .subject-info {
+            flex: 1;
+        }
+
+        .subject-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .subject-count {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .progress-stats {
+            margin-top: 24px;
+            padding: 16px;
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+        }
+
+        .stats-title {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .stat-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+        }
+
+        .stat-value {
+            font-weight: 600;
+        }
+
+        .stat-value.completed {
+            color: var(--success);
+        }
+
+        .stat-value.in-progress {
+            color: var(--warning);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 32px;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .header-left h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .header-left p {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-secondary {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        /* Roadmap Container */
+        .roadmap-container {
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            min-height: calc(100vh - 180px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .roadmap-canvas {
+            padding: 60px 80px;
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: calc(100vh - 180px);
+        }
+
+        /* Roadmap Path */
+        .roadmap-path {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .path-section {
+            margin-bottom: 80px;
+            position: relative;
+        }
+
+        .path-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .section-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        /* Node Grid Layout */
+        .nodes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            position: relative;
+        }
+
+        /* Vertical Path Layout */
+        .vertical-path {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .vertical-path .roadmap-node {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .vertical-path .roadmap-node::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: -20px;
+            width: 2px;
+            height: 20px;
+            background: linear-gradient(to bottom, var(--border), transparent);
+            transform: translateX(-50%);
+        }
+
+        .vertical-path .roadmap-node:last-child::after {
+            display: none;
+        }
+
+        /* Roadmap Node - Inspired by roadmap.sh */
+        .roadmap-node {
+            background: var(--bg-primary);
+            border: 2px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .roadmap-node::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .roadmap-node:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-4px);
+            border-color: var(--primary);
+        }
+
+        .roadmap-node:hover::before {
+            opacity: 1;
+        }
+
+        /* Status-based styling */
+        .roadmap-node.completed {
+            background: var(--success-light);
+            border-color: var(--success);
+        }
+
+        .roadmap-node.completed::before {
+            background: var(--success);
+            opacity: 1;
+        }
+
+        .roadmap-node.in-progress {
+            background: var(--warning-light);
+            border-color: var(--warning);
+        }
+
+        .roadmap-node.in-progress::before {
+            background: var(--warning);
+            opacity: 1;
+        }
+
+        .roadmap-node.locked {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: var(--bg-tertiary);
+        }
+
+        .roadmap-node.locked:hover {
+            transform: none;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Node Header */
+        .node-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .node-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+            background: var(--bg-secondary);
+            transition: all 0.3s;
+        }
+
+        .roadmap-node.completed .node-icon {
+            background: var(--success);
+            color: white;
+        }
+
+        .roadmap-node.in-progress .node-icon {
+            background: var(--warning);
+            color: white;
+        }
+
+        .roadmap-node.locked .node-icon {
+            background: var(--bg-tertiary);
+            color: var(--text-tertiary);
+        }
+
+        .node-content {
+            flex: 1;
+        }
+
+        .node-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .node-description {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: auto;
+        }
+
+        .status-badge.completed {
+            background: rgba(107, 144, 128, 0.15);
+            color: var(--success);
+        }
+
+        .status-badge.in-progress {
+            background: rgba(196, 163, 90, 0.15);
+            color: var(--warning);
+        }
+
+        .status-badge.locked {
+            background: rgba(107, 114, 128, 0.1);
+            color: var(--text-tertiary);
+        }
+
+        /* Expandable Details */
+        .node-details {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .roadmap-node.expanded .node-details {
+            max-height: 500px;
+        }
+
+        .detail-section {
+            margin-bottom: 12px;
+        }
+
+        .detail-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .detail-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .detail-list li {
+            font-size: 13px;
+            color: var(--text-primary);
+            padding: 4px 0;
+            padding-left: 16px;
+            position: relative;
+        }
+
+        .detail-list li::before {
+            content: '•';
+            position: absolute;
+            left: 4px;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .detail-btn {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid var(--border);
+            background: var(--bg-primary);
+        }
+
+        .detail-btn:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .detail-btn.primary {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .detail-btn.primary:hover {
+            background: var(--primary-hover);
+        }
+
+        /* Progress Indicator */
+        .progress-indicator {
+            margin-top: 12px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-secondary);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        /* Expand Toggle */
+        .expand-toggle {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            transition: all 0.3s;
+        }
+
+        .roadmap-node.expanded .expand-toggle {
+            transform: rotate(180deg);
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Floating Toolbar */
+        .floating-toolbar {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .toolbar-btn {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 18px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .toolbar-btn:hover {
+            background: var(--primary);
+            color: white;
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Legend */
+        .roadmap-legend {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            box-shadow: var(--shadow-md);
+            z-index: 10;
+        }
+
+        .legend-title {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .legend-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        .legend-dot.completed {
+            background: var(--success);
+        }
+
+        .legend-dot.in-progress {
+            background: var(--warning);
+        }
+
+        .legend-dot.not-started {
+            background: var(--border);
+        }
+
+        .legend-dot.locked {
+            background: var(--text-tertiary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .roadmap-canvas {
+                padding: 40px 20px;
+            }
+
+            .nodes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="back-btn" onclick="history.back()">
+                    ← Dashboard
+                </div>
+                <h2 class="sidebar-title">Learning Roadmap</h2>
+                <p class="sidebar-subtitle">Your personalized learning path</p>
+            </div>
+
+            <div class="subjects-list">
+                <div class="subject-item active" data-subject="mathematics">
+                    <div class="subject-icon">📐</div>
+                    <div class="subject-info">
+                        <div class="subject-name">Mathematics</div>
+                        <div class="subject-count">12 topics</div>
+                    </div>
+                </div>
+
+                <div class="subject-item" data-subject="physics">
+                    <div class="subject-icon">⚛️</div>
+                    <div class="subject-info">
+                        <div class="subject-name">Physics</div>
+                        <div class="subject-count">8 topics</div>
+                    </div>
+                </div>
+
+                <div class="subject-item" data-subject="chemistry">
+                    <div class="subject-icon">🧪</div>
+                    <div class="subject-info">
+                        <div class="subject-name">Chemistry</div>
+                        <div class="subject-count">10 topics</div>
+                    </div>
+                </div>
+
+                <div class="subject-item" data-subject="biology">
+                    <div class="subject-icon">🧬</div>
+                    <div class="subject-info">
+                        <div class="subject-name">Biology</div>
+                        <div class="subject-count">14 topics</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="progress-stats">
+                <div class="stats-title">Your Progress</div>
+                <div class="stat-item">
+                    <span class="stat-label">Completed</span>
+                    <span class="stat-value completed">5/12</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">In Progress</span>
+                    <span class="stat-value in-progress">3/12</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Overall Progress</span>
+                    <span class="stat-value">67%</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-header">
+                <div class="header-left">
+                    <h1>Quadratic Equations Roadmap</h1>
+                    <p>Mathematics • Follow the path to mastery</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary">
+                        <span>↺</span>
+                        <span>Reset Progress</span>
+                    </button>
+                    <button class="btn btn-primary">
+                        <span>📥</span>
+                        <span>Download</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="roadmap-container">
+                <div class="roadmap-canvas">
+                    <div class="roadmap-path">
+                        <!-- Section 1: Foundations -->
+                        <div class="path-section">
+                            <div class="section-header">
+                                <div class="section-title">📚 Foundations</div>
+                                <div class="section-description">Core concepts to get started</div>
+                            </div>
+
+                            <div class="vertical-path">
+                                <div class="roadmap-node completed" onclick="toggleNode(this)">
+                                    <div class="node-header">
+                                        <div class="node-icon">✓</div>
+                                        <div class="node-content">
+                                            <div class="node-title">
+                                                Standard Form
+                                                <span class="status-badge completed">✓ Completed</span>
+                                            </div>
+                                            <div class="node-description">
+                                                Understanding ax² + bx + c = 0 structure and identifying coefficients
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="node-details">
+                                        <div class="detail-section">
+                                            <div class="detail-label">Key Topics</div>
+                                            <ul class="detail-list">
+                                                <li>Identifying a, b, c coefficients</li>
+                                                <li>Degree of quadratic equation</li>
+                                                <li>Converting to standard form</li>
+                                            </ul>
+                                        </div>
+                                        <div class="progress-indicator">
+                                            <div class="progress-bar">
+                                                <div class="progress-fill" style="width: 100%"></div>
+                                            </div>
+                                            <div class="progress-text">100% Complete</div>
+                                        </div>
+                                        <div class="detail-actions">
+                                            <button class="detail-btn">Review Notes</button>
+                                            <button class="detail-btn">Take Quiz</button>
+                                        </div>
+                                    </div>
+                                    <div class="expand-toggle">▼</div>
+                                </div>
+
+                                <div class="roadmap-node completed" onclick="toggleNode(this)">
+                                    <div class="node-header">
+                                        <div class="node-icon">✓</div>
+                                        <div class="node-content">
+                                            <div class="node-title">
+                                                Discriminant
+                                                <span class="status-badge completed">✓ Completed</span>
+                                            </div>
+                                            <div class="node-description">
+                                                Using b² - 4ac to determine the nature of roots
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="node-details">
+                                        <div class="detail-section">
+                                            <div class="detail-label">Key Topics</div>
+                                            <ul class="detail-list">
+                                                <li>Calculating discriminant value</li>
+                                                <li>Real vs complex roots</li>
+                                                <li>Equal roots condition</li>
+                                            </ul>
+                                        </div>
+                                        <div class="progress-indicator">
+                                            <div class="progress-bar">
+                                                <div class="progress-fill" style="width: 100%"></div>
+                                            </div>
+                                            <div class="progress-text">100% Complete</div>
+                                        </div>
+                                        <div class="detail-actions">
+                                            <button class="detail-btn">Review Notes</button>
+                                            <button class="detail-btn">Practice Problems</button>
+                                        </div>
+                                    </div>
+                                    <div class="expand-toggle">▼</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Solving Methods -->
+                        <div class="path-section">
+                            <div class="section-header">
+                                <div class="section-title">🔧 Solving Methods</div>
+                                <div class="section-description">Learn different approaches to find solutions</div>
+                            </div>
+
+                            <div class="nodes-grid">
+                                <div class="roadmap-node in-progress" onclick="toggleNode(this)">
+                                    <div class="node-header">
+                                        <div class="node-icon">⏳</div>
+                                        <div class="node-content">
+                                            <div class="node-title">
+                                                Quadratic Formula
+                                                <span class="status-badge in-progress">⏳ In Progress</span>
+                                            </div>
+                                            <div class="node-description">
+                                                Using x = (-b ± √(b²-4ac)) / 2a to solve any quadratic
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="node-details">
+                                        <div class="detail-section">
+                                            <div class="detail-label">Key Topics</div>
+                                            <ul class="detail-list">
+                                                <li>Formula derivation</li>
+                                                <li>Solving using formula</li>
+                                                <li>Simplifying radical expressions</li>
+                                            </ul>
+                                        </div>
+                                        <div class="progress-indicator">
+                                            <div class="progress-bar">
+                                                <div class="progress-fill" style="width: 65%"></div>
+                                            </div>
+                                            <div class="progress-text">65% Complete</div>
+                                        </div>
+                                        <div class="detail-actions">
+                                            <button class="detail-btn primary">Continue Learning</button>
+                                            <button class="detail-btn">Review Progress</button>
+                                        </div>
+                                    </div>
+                                    <div class="expand-toggle">▼</div>
+                                </div>
+
+                                <div class="roadmap-node in-progress" onclick="toggleNode(this)">
+                                    <div class="node-header">
+                                        <div class="node-icon">⏳</div>
+                                        <div class="node-content">
+                                            <div class="node-title">
+                                                Factoring Method
+                                                <span class="status-badge in-progress">⏳ In Progress</span>
+                                            </div>
+                                            <div class="node-description">
+                                                Breaking down equations into (x + p)(x + q) = 0 form
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="node-details">
+                                        <div class="detail-section">
+                                            <div class="detail-label">Key Topics</div>
+                                            <ul class="detail-list">
+                                                <li>Finding factor pairs</li>
+                                                <li>Trial and error method</li>
+                                                <li>Verification of factors</li>
+                                            </ul>
+                                        </div>
+                                        <div class="progress-indicator">
+                                            <div class="progress-bar">
+                                                <div class="progress-fill" style="width: 45%"></div>
+                                            </div>
+                                            <div class="progress-text">45% Complete</div>
+                                        </div>
+                                        <div class="detail-actions">
+                                            <button class="detail-btn primary">Continue Learning</button>
+                                            <button class="detail-btn">Practice</button>
+                                        </div>
+                                    </div>
+                                    <div class="expand-toggle">▼</div>
+                                </div>
+
+                                <div class="roadmap-node" onclick="toggleNode(this)">
+                                    <div class="node-header">
+                                        <div class="node-icon">📝</div>
+                                        <div class="node-content">
+                                            <div class="node-title">
+                                                Completing the Square
+                                                <span class="status-badge">Not Started</span>
+                                            </div>
+                                            <div class="node-description">
+                                                Converting to perfect square trinomial form
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="node-details">
+                                        <div class="detail-section">
+                                            <div class="detail-label">Key Topics</div>
+                                            <ul class="detail-list">
+                                                <li>Perfect square trinomials</li>
+                                                <li>Step-by-step completion process</li>
+                                                <li>Geometric interpretation</li>
+                                            </ul>
+                                        </div>
+                                        <div class="progress-indicator">
+                                            <div class="progress-bar">
+                                                <div class="progress-fill" style="width: 0%"></div>
+                                            </div>
+                                            <div class="progress-text">0% Complete</div>
+                                        </div>
+                                        <div class="detail-actions">
+                                            <button class="detail-btn primary">Start Learning</button>
+                                        </div>
+                                    </div>
+                                    <div class="expand-toggle">▼</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 3: Advanced Concepts -->
+                        <div class="path-section">
+                            <div class="section-header">
+                                <div class="section-title">🚀 Advanced Concepts</div>
+                                <div class="section-description">Deepen your understanding</div>
+                            </div>
+
+                            <div class="nodes-grid">
+                                <div class="roadmap-node" onclick="toggleNode(this)">
+                                    <div class="node-header">
+                                        <div class="node-icon">📊</div>
+                                        <div class="node-content">
+                                            <div class="node-title">
+                                                Graphing Parabolas
+                                                <span class="status-badge">Not Started</span>
+                                            </div>
+                                            <div class="node-description">
+                                                Visualizing quadratic equations as parabolic curves
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="node-details">
+                                        <div class="detail-section">
+                                            <div class="detail-label">Key Topics</div>
+                                            <ul class="detail-list">
+                                                <li>Vertex and axis of symmetry</li>
+                                                <li>Direction of opening</li>
+                                                <li>X and Y intercepts</li>
+                                            </ul>
+                                        </div>
+                                        <div class="detail-actions">
+                                            <button class="detail-btn primary">Start Learning</button>
+                                        </div>
+                                    </div>
+                                    <div class="expand-toggle">▼</div>
+                                </div>
+
+                                <div class="roadmap-node locked">
+                                    <div class="node-header">
+                                        <div class="node-icon">🔒</div>
+                                        <div class="node-content">
+                                            <div class="node-title">
+                                                Complex Roots
+                                                <span class="status-badge locked">🔒 Locked</span>
+                                            </div>
+                                            <div class="node-description">
+                                                Understanding imaginary and complex number solutions
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 4: Applications -->
+                        <div class="path-section">
+                            <div class="section-header">
+                                <div class="section-title">🌍 Real-World Applications</div>
+                                <div class="section-description">Apply your knowledge to solve practical problems</div>
+                            </div>
+
+                            <div class="nodes-grid">
+                                <div class="roadmap-node locked">
+                                    <div class="node-header">
+                                        <div class="node-icon">🔒</div>
+                                        <div class="node-content">
+                                            <div class="node-title">
+                                                Projectile Motion
+                                                <span class="status-badge locked">🔒 Locked</span>
+                                            </div>
+                                            <div class="node-description">
+                                                Solving physics problems involving trajectories
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="roadmap-node locked">
+                                    <div class="node-header">
+                                        <div class="node-icon">🔒</div>
+                                        <div class="node-content">
+                                            <div class="node-title">
+                                                Area Problems
+                                                <span class="status-badge locked">🔒 Locked</span>
+                                            </div>
+                                            <div class="node-description">
+                                                Using quadratics in geometry and optimization
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="roadmap-node locked">
+                                    <div class="node-header">
+                                        <div class="node-icon">🔒</div>
+                                        <div class="node-content">
+                                            <div class="node-title">
+                                                Business Applications
+                                                <span class="status-badge locked">🔒 Locked</span>
+                                            </div>
+                                            <div class="node-description">
+                                                Revenue, profit, and cost modeling
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Floating Toolbar -->
+                <div class="floating-toolbar">
+                    <div class="toolbar-btn" title="Expand All" onclick="expandAll()">⊞</div>
+                    <div class="toolbar-btn" title="Collapse All" onclick="collapseAll()">⊟</div>
+                    <div class="toolbar-btn" title="Filter" onclick="alert('Filter options')">⚡</div>
+                </div>
+
+                <!-- Legend -->
+                <div class="roadmap-legend">
+                    <div class="legend-title">Progress Status</div>
+                    <div class="legend-item">
+                        <div class="legend-dot completed"></div>
+                        <span>Completed</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot in-progress"></div>
+                        <span>In Progress</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot not-started"></div>
+                        <span>Not Started</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot locked"></div>
+                        <span>Locked</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Toggle node expansion
+        function toggleNode(node) {
+            if (node.classList.contains('locked')) {
+                return; // Don't expand locked nodes
+            }
+            node.classList.toggle('expanded');
+        }
+
+        // Expand all nodes
+        function expandAll() {
+            document.querySelectorAll('.roadmap-node:not(.locked)').forEach(node => {
+                node.classList.add('expanded');
+            });
+        }
+
+        // Collapse all nodes
+        function collapseAll() {
+            document.querySelectorAll('.roadmap-node').forEach(node => {
+                node.classList.remove('expanded');
+            });
+        }
+
+        // Subject switching
+        document.querySelectorAll('.subject-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.subject-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+
+                const subject = this.getAttribute('data-subject');
+                // In real implementation, load different roadmap data
+                console.log('Loading roadmap for:', subject);
+            });
+        });
+
+        // Header button actions
+        document.querySelectorAll('.btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const text = this.textContent.trim();
+                if (text.includes('Reset')) {
+                    if (confirm('Are you sure you want to reset all progress?')) {
+                        console.log('Resetting progress...');
+                    }
+                } else if (text.includes('Download')) {
+                    alert('Download roadmap as PDF');
+                }
+            });
+        });
+
+        // Detail button actions
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('detail-btn')) {
+                e.stopPropagation(); // Prevent node toggle
+                const action = e.target.textContent.trim();
+                console.log('Action:', action);
+
+                if (action.includes('Continue') || action.includes('Start')) {
+                    alert('Opening learning materials...');
+                } else if (action.includes('Review')) {
+                    alert('Opening review section...');
+                } else if (action.includes('Quiz') || action.includes('Practice')) {
+                    alert('Starting practice session...');
+                }
+            }
+        });
+
+        // Prevent expand toggle click from triggering node click
+        document.querySelectorAll('.expand-toggle').forEach(toggle => {
+            toggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+                this.closest('.roadmap-node').classList.toggle('expanded');
+            });
+        });
+
+        // Auto-scroll to first in-progress node on load
+        setTimeout(() => {
+            const firstInProgress = document.querySelector('.roadmap-node.in-progress');
+            if (firstInProgress) {
+                firstInProgress.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }, 500);
+    </script>
+</body>
+</html>
